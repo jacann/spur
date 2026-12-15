@@ -6,7 +6,7 @@ import filecmp
 from pathlib import Path
 
 SOURCE_DIR = Path("/Users/spurlock/Desktop/map-images")
-TARGET_DIR = Path("/Volumes/NetworkImages/Artifacts/Original_Digital_Photos_(JPG)")
+#TARGET_DIR = Path("/Volumes/NetworkImages/Artifacts/Original_Digital_Photos_(JPG)")
 #TARGET_DIR = Path("/Users/spurlock/Desktop/SYNC_TEST/")
 
 # /Volumes/NetworkImages/Artifacts/Original_Digital_Photos_(JPG)
@@ -32,11 +32,6 @@ def sync(source_pkl, target_pkl):
         for tp in target_paths:
             if (Path(sp).name == Path(tp).name):
                 if not (filecmp.cmp(Path(sp), Path(tp), shallow=False)):
-
-                    # DANGER !!! REPLACE THE FILE
-                    if False:
-                        print("nope")
-
                     n_replaced += 1
                     pairs.append((Path(sp), Path(tp)))
                     print(f"Replacement #{n_replaced}:\nOriginal:    {tp}\nReplacement: {sp}\n")
@@ -59,9 +54,17 @@ def main(use_cache=True, source_pkl=Path("./source_paths.pkl"), target_pkl=Path(
     if not target_pkl.exists or not use_cache:
         save_jpg_paths(TARGET_DIR, target_pkl)
 
-    sync(source_pkl, target_pkl)
+    if not Path("pairs.pkl").exists:
+        sync(source_pkl, target_pkl)
 
-main(False)
+    # DANGER !!! REPLACE THE FILE
+    with open("pairs.pkl", "rb") as f:
+        pairs = pickle.load(f)
+    for sp, tp in pairs:
+        print(sp, "\n", tp, "\n\n")
+        Path(sp).copy(tp)
+
+main()
 
 
 
