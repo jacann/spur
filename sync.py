@@ -27,22 +27,29 @@ def sync(source_pkl, target_pkl):
     source_paths = get_paths(source_pkl)
     target_paths = get_paths(target_pkl)
     n_replaced = 0
+    pairs = []
     for sp in source_paths:
         for tp in target_paths:
             if (Path(sp).name == Path(tp).name):
                 if not (filecmp.cmp(Path(sp), Path(tp), shallow=False)):
 
                     # DANGER !!! REPLACE THE FILE
-
+                    if False:
+                        print("nope")
 
                     n_replaced += 1
+                    pairs.append((Path(sp), Path(tp)))
                     print(f"Replacement #{n_replaced}:\nOriginal:    {tp}\nReplacement: {sp}\n")
+
+    with open("pairs.pkl", "wb") as f:
+        pickle.dump(pairs, f)
 
     # report results
     print(f"""sync complete! yippee!  :D 
                 Number source_paths: {len(list(source_paths))}
                 Number target_paths: {len(list(target_paths))}
                 Number replaced: {n_replaced}
+                Pairs: {len(pairs)}
                 """)
 
 
